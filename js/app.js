@@ -7,8 +7,8 @@ let capturedPhotos = [];
 let selectedPhotos = [];
 let selectedTemplate = 0;
 let selectedLayout = '2x2'; // '1x1' | '2x2' | '4x2' | '4x2-unique'
-let selectedCollection = 'halloween-2026'; // 'halloween-2026' | 'christmas' | 'classic-halloween' | 'all'
-let currentTheme = 'halloween-2026';
+let selectedCollection = 'accolade';
+let currentTheme = 'accolade';
 let selectedBorderColor = 'none';
 let borderWidth = 4;
 let selectedFilter = 'none';
@@ -157,6 +157,12 @@ const FILTER_CSS_MAP = {
 
 // Theme metadata using Material Icons (no emojis)
 const THEME_CONFIG = {
+    accolade: {
+        iconSrc: '/assets/images/accolade/trophy.svg',
+        color: '#520819',
+        collection: 'accolade',
+        particles: ['auto_awesome', 'star_outline', 'flare']
+    },
     'halloween-2026': {
         icon: 'nights_stay',
         color: '#ff7b00',
@@ -222,7 +228,9 @@ function setAppTheme(themeKey) {
     const cfg = THEME_CONFIG[themeKey] || THEME_CONFIG['halloween-2026'];
     const iconEl = document.getElementById('brand-theme-icon');
     if (iconEl) {
-        iconEl.innerHTML = `<i class="material-icons-outlined">${cfg.icon}</i>`;
+        iconEl.innerHTML = cfg.iconSrc
+            ? `<img src="${cfg.iconSrc}" width="28" height="28" alt="">`
+            : `<i class="material-icons-outlined">${cfg.icon}</i>`;
     }
 
     const metaTheme = document.getElementById('meta-theme-color');
@@ -264,7 +272,46 @@ function renderAmbientParticles(iconNames) {
 // ==========================================================================
 // Template Filtering & Selection
 // ==========================================================================
+// Artwork coordinates use the same 1080-square grid as the export canvas.
+function awardSlot(x, y, width, height) {
+    const percent = n => (n / 1080 * 100) + '%';
+    return { left: percent(x), top: percent(y), width: percent(width), height: percent(height) };
+}
+
+const awardPositions = {
+    '1x1': [awardSlot(60, 232, 960, 672)],
+    '2x2': [232, 582].flatMap(y => [60, 554].map(x => awardSlot(x, y, 466, 322))),
+    '4x2': [54, 594].flatMap(x => [148, 358, 568, 778].map(y => awardSlot(x, y, 432, 188))),
+    '4x2-unique': [60, 554].flatMap(x => [188, 386, 584, 782].map(y => awardSlot(x, y, 466, 176)))
+};
+
+const awardDesigns = [
+    'Crimson Silk', 'Gatsby Gold', 'Starlight', 'Opening Night',
+    'Ivory & Ruby', 'Midnight Gold', 'Champagne Pop', 'Red Carpet Film'
+];
+
+const awardFooters = {
+    '1x1': 'full', '2x2': 'full', '4x2': 'strips', '4x2-unique': 'grid'
+};
+
+const awardCollections = ['accolade', 'accolade-plain'];
+const awardTemplates = Object.fromEntries(Object.entries(awardPositions).map(([layout, positions]) => [
+    layout, awardCollections.flatMap(collection => {
+        const plain = collection === 'accolade-plain';
+        return awardDesigns.map((name, i) => ({
+            name: plain ? name + ' · No Logos' : name,
+            collection, positions, pos1x1: awardPositions['1x1'],
+            footer: `/assets/images/accolade/${plain ? 'plain' : 'awards'}-${awardFooters[layout]}.webp`,
+            src: `/assets/images/accolade/${layout}-${i + 1}.webp`
+        }));
+    })
+]));
+
 function getTemplates() {
+    const awards = awardTemplates[selectedLayout];
+    if (awardCollections.includes(selectedCollection)) {
+        return awards.filter(t => t.collection === selectedCollection);
+    }
     let baseList;
     if (selectedLayout === '4x2' || selectedLayout === '4x2-unique') {
         baseList = TEMPLATES_4X2_LIST;
@@ -276,7 +323,7 @@ function getTemplates() {
     }
 
     if (selectedCollection === 'all') {
-        return baseList;
+        return [...awards, ...baseList];
     }
     const filtered = baseList.filter(t => t.collection === selectedCollection);
     return filtered.length > 0 ? filtered : baseList;
@@ -295,13 +342,14 @@ function getPositions(templateIndex) {
 }
 
 function setTemplateCollection(collectionKey, resetSelection = true) {
+    const keepDesign = awardCollections.includes(selectedCollection) && awardCollections.includes(collectionKey);
     selectedCollection = collectionKey;
 
     document.querySelectorAll('.collection-filter .filter-pill').forEach(pill => {
         pill.classList.toggle('active', pill.dataset.collection === collectionKey);
     });
 
-    if (resetSelection) {
+    if (resetSelection && !keepDesign) {
         selectedTemplate = 0;
     } else {
         const templates = getTemplates();
@@ -390,7 +438,13 @@ function initializeTemplates() {
     templates.forEach((tpl, i) => {
         const div = document.createElement('div');
         div.className = `template ${i === selectedTemplate ? 'selected' : ''}`;
-        div.style.backgroundImage = `url("${tpl.src}")`;
+        div.style.backgroundImage = tpl.footer
+            ? `url("${tpl.footer}"), url("${tpl.src}")`
+            : `url("${tpl.src}")`;
+        if (tpl.footer) {
+            div.classList.add('award-template');
+            div.style.backgroundPosition = 'center bottom, center';
+        }
         div.onclick = () => selectTemplate(i);
 
         const label = document.createElement('span');
@@ -1276,6 +1330,16 @@ function updateFinalTemplate() {
     templateImg.src = templates[safeTemplateIndex].src;
     templateImg.className = 'template-background';
     container.appendChild(templateImg);
+    const footerSrc = templates[safeTemplateIndex].footer;
+    if (footerSrc) {
+        const footer = document.createElement('img');
+        footer.src = footerSrc;
+        footer.alt = templates[safeTemplateIndex].collection === 'accolade-plain'
+            ? 'Year-End Awards'
+            : 'Innovamed Industries, Innovamed Industries International Philippines and Alliance Care Medical Equipment';
+        footer.style.cssText = 'position:absolute; bottom:0; left:0; width:100%; height:auto; z-index:1';
+        container.appendChild(footer);
+    }
 
     const positions = getPositions(safeTemplateIndex);
 
@@ -1465,6 +1529,11 @@ async function exportImage() {
         // 1. Draw template background
         const bgImg = await loadImageElement(tpl.src);
         ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+        if (tpl.footer) {
+            const footer = await loadImageElement(tpl.footer);
+            const height = canvas.width * footer.naturalHeight / footer.naturalWidth;
+            ctx.drawImage(footer, 0, canvas.height - height, canvas.width, height);
+        }
 
         // 2. Draw all photo slots
         const positions = getPositions(safeTemplateIndex);
@@ -1992,7 +2061,7 @@ function escapeHtml(str) {
 window.addEventListener('DOMContentLoaded', () => {
     initializeNotifications();
     syncGuestName(currentGuestName);
-    setAppTheme('halloween-2026');
+    setAppTheme('accolade');
     initializeTemplates();
     syncCameraAspectRatioToTile();
     populateTileCropTargetSelect();

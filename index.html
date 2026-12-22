@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="halloween-2026">
+<html lang="en" data-theme="accolade">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,7 +19,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png">
     <link rel="shortcut icon" href="/assets/favicon/favicon.ico">
-    <meta name="theme-color" content="#ff6b00" id="meta-theme-color">
+    <meta name="theme-color" content="#520819" id="meta-theme-color">
 </head>
 <body>
     <!-- Ambient Theme Icons Layer -->
@@ -30,7 +30,7 @@
         <div class="header-inner">
             <div class="brand-area">
                 <div class="brand-icon" id="brand-theme-icon">
-                    <i class="material-icons-outlined">nights_stay</i>
+                    <img src="/assets/images/accolade/trophy.svg" width="28" height="28" alt="">
                 </div>
                 <div class="brand-text">
                     <h1>Photo Booth Studio</h1>
@@ -41,7 +41,11 @@
             <!-- Quick Theme Switcher (Icons Only, No Emojis) -->
             <div class="theme-switcher-bar" role="group" aria-label="Theme Switcher">
                 <span class="bar-label"><i class="material-icons-outlined">palette</i> Theme:</span>
-                <button type="button" class="theme-chip active" data-theme="halloween-2026" onclick="setAppTheme('halloween-2026')">
+                <button type="button" class="theme-chip active" data-theme="accolade" onclick="setAppTheme('accolade')">
+                    <img src="/assets/images/accolade/trophy.svg" width="20" height="20" alt="">
+                    <span>The Accolade</span>
+                </button>
+                <button type="button" class="theme-chip" data-theme="halloween-2026" onclick="setAppTheme('halloween-2026')">
                     <i class="material-icons-outlined">nights_stay</i>
                     <span>Halloween</span>
                 </button>
@@ -228,7 +232,15 @@
                             <p class="card-subtitle">Filter frames by theme or browse all available designs.</p>
                         </div>
                         <div class="collection-filter" role="tablist" aria-label="Template Collection Filter">
-                            <button type="button" class="filter-pill active" data-collection="halloween-2026" onclick="setTemplateCollection('halloween-2026')">
+                            <button type="button" class="filter-pill active" data-collection="accolade" onclick="setTemplateCollection('accolade')">
+                                <img src="/assets/images/accolade/trophy.svg" width="20" height="20" alt="">
+                                <span>The Accolade 2026</span>
+                            </button>
+                            <button type="button" class="filter-pill" data-collection="accolade-plain" onclick="setTemplateCollection('accolade-plain')">
+                                <img src="/assets/images/accolade/trophy.svg" width="20" height="20" alt="">
+                                <span>Accolade · No Logos</span>
+                            </button>
+                            <button type="button" class="filter-pill" data-collection="halloween-2026" onclick="setTemplateCollection('halloween-2026')">
                                 <i class="material-icons-outlined">nights_stay</i>
                                 <span>Halloween 2026</span>
                             </button>
